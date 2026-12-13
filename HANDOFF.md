@@ -39,6 +39,8 @@
 
 **不是官方发布渠道**。Windows/macOS 用户应使用上游 Releases。
 
+Linux AppImage 打包、应用内更新和发布流程由 **DeepSeek AI（DeepSeek-V4.1-Flash）** 协助完成；README 的「许可证与致谢」和软件内「关于与更新」页也有这条说明。
+
 ---
 
 ## 2. 当前状态（2026-12-13）
@@ -46,25 +48,27 @@
 | 项 | 状态 |
 | --- | --- |
 | 默认分支 | `main`，跟踪 `origin/main` |
-| 最新 Release | `v2.2.1`（非 draft、非 prerelease） |
-| Release 页面 | https://github.com/YazamaAnyu/NovelAIPromptStudio-Linux/releases/tag/v2.2.1 |
+| 最新 Release | `v2.2.2`（非 draft、非 prerelease） |
+| Release 页面 | https://github.com/YazamaAnyu/NovelAIPromptStudio-Linux/releases/tag/v2.2.2 |
 | 已安装 AppImage | `~/Applications/NovelAI-Prompt-Studio.AppImage` |
 | 应用数据 | `~/.config/NovelAI Prompt Studio` |
 | 本地构建产物 | `release/NovelAI-Prompt-Studio-<版本>-x86_64.AppImage`（`release/` 被 gitignore） |
 | 上游最新版本 | `2.2.1`，截至本文档更新时上游 `main` 没有新提交 |
 
-### 标签与 main 的关系
+### 版本与标签
 
-- 标签 `v2.2.1` 指向发布构建的提交 `1083984`。
-- `main` 之后又合入了几个提交（CI 沙箱、Xvfb、开发模式更新横幅、文档）。这些不影响已发布 AppImage 的运行行为。
+- `v2.2.2` 是本分支的打包修订版，对应上游 `2.2.1`；主要变化是 README 和「关于与更新」页补上 DeepSeek AI 署名，没有功能改动。
+- 标签 `v2.2.2` 指向本次发布提交，以 `git rev-parse v2.2.2^{}` 为准。
+- 历史标签 `v2.2.1` 指向 `1083984`。
 - **以后每次发版，标签必须打在当前 `main` 的发布提交上**，不要让标签落后于 main。
+- 如果上游之后也发布 `2.2.2`，合并后发下一个 patch（例如 `2.2.3`），不要强推已经存在的 `v2.2.2` 标签。
 
 检查命令：
 
 ```bash
 git log --oneline -6
-git rev-parse v2.2.1^{}
-git rev-list --count v2.2.1..main
+git rev-parse v2.2.2^{}
+git rev-list --count v2.2.2..main
 ```
 
 ### Git 远端

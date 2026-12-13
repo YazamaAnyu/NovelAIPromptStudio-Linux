@@ -27,6 +27,10 @@
 - 让软件从**本仓库的 GitHub Releases** 检查和安装更新；
 - 跟随上游更新，保留原作者署名和 GPL-3.0 许可。
 
+本 Linux 分支的 AppImage 打包、应用内更新和发布流程由 **DeepSeek AI（DeepSeek-V4.1-Flash）** 协助完成。
+
+当前发布版本为 **2.2.2**，对应上游 2.2.1，是 Linux 打包修订版，主要变化是补上这条署名说明，没有功能改动。
+
 它**不是官方软件**，与 NovelAI、Anlatan 没有隶属或背书关系。Windows 和 macOS 用户请使用[上游 Releases](https://github.com/LBEILC/NovelAIPromptStudio/releases/latest)。
 
 ## 主要功能
@@ -134,7 +138,7 @@ npm run build
 | FUSE | fuse2 2.9.9-6（`/usr/lib/libfuse.so.2`） |
 | AppImage 安装位置 | `~/Applications/NovelAI-Prompt-Studio.AppImage` |
 
-截至 v2.2.1，在这台机器上验证过：
+截至 v2.2.2，在这台机器上验证过：
 
 - AppImage 直接启动，窗口和桌面菜单入口正常；
 - 应用内检查更新、从 Release 下载并替换 AppImage、重启后版本更新；
@@ -202,12 +206,12 @@ cat release/linux-unpacked/resources/app-update.yml
 2. 提交后打标签并推送：
 
    ```bash
-   git tag -a v2.2.2 -m "NovelAI Prompt Studio Linux v2.2.2"
+   git tag -a v2.2.3 -m "NovelAI Prompt Studio Linux v2.2.3"
    git push origin main
-   git push origin v2.2.2
+   git push origin v2.2.3
    ```
 
-   如果本地已经存在同名的上游标签，先 `git tag -d v2.2.2` 再在 `main` 的提交上重新创建；fork 的标签必须指向本仓库的发布提交。标签名要和 `package.json` 的版本完全一致，否则工作流会在 `verify-release-tag` 步骤失败。
+   如果本地已经存在同名的上游标签，先 `git tag -d v2.2.3` 再在 `main` 的提交上重新创建；fork 的标签必须指向本仓库的发布提交。标签名要和 `package.json` 的版本完全一致，否则工作流会在 `verify-release-tag` 步骤失败。
 
 3. GitHub Actions 的 [`release-linux.yml`](./.github/workflows/release-linux.yml) 会运行测试、构建 AppImage，并上传：
    - `NovelAI-Prompt-Studio-<版本>-x86_64.AppImage`
@@ -241,6 +245,7 @@ cat release/linux-unpacked/resources/app-update.yml
 
 - 本项目沿用上游的 [GNU GPLv3](./LICENSE)（`GPL-3.0-only`）。`v0.9.2` 及更早版本为 Apache License 2.0，详见 [`LICENSES/README.md`](./LICENSES/README.md)。
 - 原作者：[LBEILC](https://github.com/LBEILC)，上游仓库：[NovelAIPromptStudio](https://github.com/LBEILC/NovelAIPromptStudio)。
+- Linux AppImage 打包、应用内更新与发布流程：由 [DeepSeek AI](https://www.deepseek.com/)（DeepSeek-V4.1-Flash）协助完成。
 - 内置中文 Tag 数据来自 GPLv3 项目 [DanbooruSearchOnline](https://github.com/SuzumiyaAkizuki/DanbooruSearchOnline)，见 [`third_party/DanbooruSearchOnline`](./third_party/DanbooruSearchOnline/README.md)。
 - 界面字体 MiSans VF 不包含在仓库中，`npm run fonts` 从小米官方下载并校验。
 - 用户导入的图片、提示词和其他个人数据不因使用本应用而改用 GPLv3。

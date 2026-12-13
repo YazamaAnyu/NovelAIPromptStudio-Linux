@@ -377,6 +377,9 @@ export function About({ onInstallUpdate }: { onInstallUpdate: () => Promise<unkn
         </div>
       </div>
       <div className="help">非官方工具，与 NovelAI 无隶属关系</div>
+      <div className="help">
+        Linux AppImage 打包、应用内更新与发布流程由 DeepSeek AI（DeepSeek-V4.1-Flash） 协助完成。
+      </div>
       <h2>更新</h2>
       <Row title="自动检查更新" help="启动后检查一次，不会自动安装">
         <Switch label="自动检查更新" on={u.autoCheck} onChange={(v) => void u.changeAutoCheck(v)} />

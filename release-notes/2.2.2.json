@@ -1,0 +1,22 @@
+{
+  "schema": "nps-release-notes/1",
+  "version": "2.2.2",
+  "date": "2026-12-13",
+  "items": [
+    {
+      "kind": "improved",
+      "area": "app",
+      "title": "Linux 构建署名",
+      "detail": "README 与「关于与更新」页写明 Linux AppImage 打包、应用内更新和发布流程由 DeepSeek AI（DeepSeek-V4.1-Flash）协助完成。",
+      "highlight": true,
+      "icon": "sparkle",
+      "goto": "settings:updates"
+    },
+    {
+      "kind": "improved",
+      "area": "app",
+      "title": "本分支修订版",
+      "detail": "2.2.2 是本分支的打包修订，对应上游 2.2.1，没有功能变化。"
+    }
+  ]
+}
