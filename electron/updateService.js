@@ -1,4 +1,10 @@
-import { checkForUpdates, compareVersions, transitionUpdateCheck } from './updates.js';
+import {
+  checkForUpdates,
+  compareVersions,
+  fetchReleaseNotes,
+  transitionUpdateCheck,
+  UPDATE_RELEASES_URL,
+} from './updates.js';
 import {
   createUpdateLogger,
   sanitizeUpdateText,
@@ -129,7 +135,7 @@ export function createUpdateService({
         checkedAt: new Date().toISOString(),
         structuredNotes: doubles.structuredNotes || null,
         notes: '# 验收发布说明\n\n本地替身。[验收链接](https://example.com/acceptance)',
-        releaseUrl: `https://github.com/LBEILC/NovelAIPromptStudio/releases/tag/v${version}`,
+        releaseUrl: `${UPDATE_RELEASES_URL}/tag/v${version}`,
       };
     }
     if (!capabilities.canDownloadUpdate) return checkForUpdates(currentVersion, network.fetch);
@@ -156,15 +162,9 @@ export function createUpdateService({
       publishedAt: info.releaseDate || '',
       notes: compareVersions(info.version, currentVersion) > 0 ? clean(notes).slice(0, 4000) : '',
       structuredNotes: null,
-      releaseUrl: `https://github.com/LBEILC/NovelAIPromptStudio/releases/tag/v${info.version}`,
+      releaseUrl: `${UPDATE_RELEASES_URL}/tag/v${info.version}`,
     };
-    try {
-      const extra = await checkForUpdates(currentVersion, network.fetch);
-      if (extra.latestVersion === release.latestVersion)
-        release.structuredNotes = extra.structuredNotes;
-    } catch {
-      /* Optional notes must not block an updater result. */
-    }
+    release.structuredNotes = await fetchReleaseNotes(info.version, network.fetch);
     return release;
   }
   async function check() {
@@ -183,7 +183,7 @@ export function createUpdateService({
     notify({ phase: 'checking', error: '', progress: 0 });
     try {
       await doubles?.beforeUpdateCheck?.();
-      if (preferences.updateSourceSettings().source === 'mirrorchyan') {
+      if (platform !== 'linux' && preferences.updateSourceSettings().source === 'mirrorchyan') {
         const result = await mirror();
         if (!result.failure) {
           result.state.structuredNotes = doubles
@@ -223,6 +223,7 @@ export function createUpdateService({
     const before = getState();
     try {
       if (
+        platform !== 'linux' &&
         preferences.updateSourceSettings().source === 'mirrorchyan' &&
         before.downloadSource === 'mirrorchyan'
       ) {

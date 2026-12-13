@@ -67,7 +67,13 @@ import {
 } from './libraryStorage.js';
 import { createWorkbenchTemporaryCleanup, readClipboardImageSource } from './clipboardImages.js';
 import { copySecret } from './copySecret.js';
-import { getUpdateCapabilities, installUpdateAfterClosingDatabase } from './updates.js';
+import {
+  getUpdateCapabilities,
+  installUpdateAfterClosingDatabase,
+  UPDATE_ISSUES_URL,
+  UPDATE_RELEASES_URL,
+  UPDATE_REPO_SLUG,
+} from './updates.js';
 import { createUpdateService, updateSourceCommands, resolveGithubFeed } from './updateService.js';
 import { sanitizeUpdateText } from './mirrorchyan.js';
 import { configureAppProfile } from './appProfile.js';
@@ -93,6 +99,12 @@ const { autoUpdater } = electronUpdater;
 const macAutomaticUpdates =
   JSON.parse(fs.readFileSync(path.join(app.getAppPath(), 'package.json'), 'utf8'))
     .macSignedAndNotarized === true;
+// electron-updater replaces the running AppImage in place. Only enable automatic
+// updates when the app really is an AppImage; a plain linux-unpacked build cannot
+// install updates.
+const linuxAppImage = process.platform === 'linux' && Boolean(process.env.APPIMAGE);
+const updateCapabilities = () =>
+  getUpdateCapabilities(process.platform, app.isPackaged, macAutomaticUpdates, linuxAppImage);
 
 app.setName('NovelAI Prompt Studio');
 const acceptanceMode = configureAcceptanceMode(app);
@@ -368,7 +380,7 @@ function notifyUpdateState(patch = {}) {
     ...patch,
     currentVersion: app.getVersion(),
     packaged: app.isPackaged,
-    ...getUpdateCapabilities(process.platform, app.isPackaged, macAutomaticUpdates),
+    ...updateCapabilities(),
   };
   for (const window of BrowserWindow.getAllWindows()) {
     sendWindowEvent(window, { type: 'updates', data: updateState });
@@ -435,10 +447,7 @@ app.whenReady().then(async () => {
           feedback: (label, title) =>
             openExternalLink(
               shell,
-              'https://github.com/LBEILC/NovelAIPromptStudio/issues/new?labels=' +
-                label +
-                '&title=' +
-                encodeURIComponent(title),
+              `${UPDATE_ISSUES_URL}?labels=` + label + '&title=' + encodeURIComponent(title),
             ),
         }),
       ),
@@ -505,7 +514,7 @@ app.whenReady().then(async () => {
         autoUpdater,
       ),
     currentVersion: app.getVersion(),
-    capabilities: getUpdateCapabilities(process.platform, app.isPackaged, macAutomaticUpdates),
+    capabilities: updateCapabilities(),
     getState: () => updateState,
     notify: notifyUpdateState,
     doubles: acceptanceMode ? acceptanceDoubles : null,
@@ -1393,7 +1402,7 @@ app.whenReady().then(async () => {
       ...updateState,
       currentVersion: app.getVersion(),
       packaged: app.isPackaged,
-      ...getUpdateCapabilities(process.platform, app.isPackaged, macAutomaticUpdates),
+      ...updateCapabilities(),
     };
   });
   for (const [name, handler] of Object.entries(
@@ -1402,16 +1411,14 @@ app.whenReady().then(async () => {
     registerCommand(name, handler);
   registerCommand('updates.check', () => updates.check());
   registerCommand('updates.download', async (input, _caller) => {
-    const capabilities = getUpdateCapabilities(
-      process.platform,
-      app.isPackaged,
-      macAutomaticUpdates,
-    );
+    const capabilities = updateCapabilities();
     if (!capabilities.canDownloadUpdate) {
       const error =
         capabilities.manualUpdateReason === 'unsigned-macos'
-          ? '当前 macOS 版本未签名，请从官方 Release 手动更新'
-          : '当前环境不支持应用内下载更新';
+          ? '当前 macOS 版本未签名，请从 GitHub Release 手动更新'
+          : capabilities.manualUpdateReason === 'linux-not-appimage'
+            ? 'Linux 版需要以 AppImage 运行才能应用内下载更新'
+            : '当前环境不支持应用内下载更新';
       return { ok: false, error };
     }
     if (storageMigrationActive || activeImports.size || permanentDeletionActive)
@@ -1419,16 +1426,14 @@ app.whenReady().then(async () => {
     return updates.download();
   });
   registerCommand('updates.install', (input, _caller) => {
-    const capabilities = getUpdateCapabilities(
-      process.platform,
-      app.isPackaged,
-      macAutomaticUpdates,
-    );
+    const capabilities = updateCapabilities();
     if (!capabilities.canInstallUpdate) {
       const error =
         capabilities.manualUpdateReason === 'unsigned-macos'
-          ? '当前 macOS 版本未签名，请从官方 Release 手动更新'
-          : '当前环境不支持应用内安装更新';
+          ? '当前 macOS 版本未签名，请从 GitHub Release 手动更新'
+          : capabilities.manualUpdateReason === 'linux-not-appimage'
+            ? 'Linux 版需要以 AppImage 运行才能应用内安装更新'
+            : '当前环境不支持应用内安装更新';
       return { ok: false, error };
     }
     if (storageMigrationActive || activeImports.size || permanentDeletionActive)
@@ -1473,9 +1478,9 @@ app.whenReady().then(async () => {
   );
   registerCommand('updates.open-release', async (input, _event) => {
     const releaseUrl = input.url;
-    const fallback = 'https://github.com/LBEILC/NovelAIPromptStudio/releases/latest';
+    const fallback = `${UPDATE_RELEASES_URL}/latest`;
     const candidate = String(releaseUrl || fallback);
-    const url = candidate.startsWith('https://github.com/LBEILC/NovelAIPromptStudio/')
+    const url = candidate.startsWith(`https://github.com/${UPDATE_REPO_SLUG}/`)
       ? candidate
       : fallback;
     await shell.openExternal(url);

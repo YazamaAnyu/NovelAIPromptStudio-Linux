@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const METADATA_FILES = ['latest.yml', 'latest-mac.yml'];
+const METADATA_FILES = ['latest.yml', 'latest-mac.yml', 'latest-linux.yml'];
 
 function unquote(value) {
   const trimmed = value.trim();

@@ -10,6 +10,7 @@ import {
   getUpdateCapabilities,
   installUpdateAfterClosingDatabase,
   transitionUpdateCheck,
+  UPDATE_RELEASES_URL,
 } from './updates.js';
 
 describe('rechecking updates', () => {
@@ -162,25 +163,36 @@ describe('release update checks', () => {
   it.each(
     ['win32', 'darwin', 'linux'].flatMap((platform) =>
       [false, true].flatMap((packaged) =>
-        [false, true].map((signed) => [platform, packaged, signed]),
+        [false, true].flatMap((linuxAppImage) =>
+          [false, true].map((signed) => [platform, packaged, signed, linuxAppImage]),
+        ),
       ),
     ),
-  )('capabilities for %s packaged=%s signed=%s', (platform, packaged, signed) => {
-    const automatic = packaged && (platform === 'win32' || (platform === 'darwin' && signed));
-    expect(getUpdateCapabilities(platform, packaged, signed)).toEqual({
-      platform,
-      updateMode: automatic ? 'automatic' : 'manual',
-      canDownloadUpdate: automatic,
-      canInstallUpdate: automatic,
-      manualUpdateReason: !packaged
-        ? 'development'
-        : automatic
-          ? ''
-          : platform === 'darwin'
-            ? 'unsigned-macos'
-            : 'unsupported-platform',
-    });
-  });
+  )(
+    'capabilities for %s packaged=%s signed=%s appimage=%s',
+    (platform, packaged, signed, linuxAppImage) => {
+      const automatic =
+        packaged &&
+        (platform === 'win32' ||
+          (platform === 'darwin' && signed) ||
+          (platform === 'linux' && linuxAppImage));
+      expect(getUpdateCapabilities(platform, packaged, signed, linuxAppImage)).toEqual({
+        platform,
+        updateMode: automatic ? 'automatic' : 'manual',
+        canDownloadUpdate: automatic,
+        canInstallUpdate: automatic,
+        manualUpdateReason: !packaged
+          ? 'development'
+          : automatic
+            ? ''
+            : platform === 'darwin'
+              ? 'unsigned-macos'
+              : platform === 'linux'
+                ? 'linux-not-appimage'
+                : 'unsupported-platform',
+      });
+    },
+  );
 
   it('the installed updater refuses ARM-only metadata on Intel until x64 assets arrive', () => {
     const require = createRequire(import.meta.url);
@@ -220,6 +232,18 @@ describe('release update checks', () => {
       updateMode: 'manual',
       manualUpdateReason: 'development',
     });
+    expect(getUpdateCapabilities('linux', true, false, true)).toMatchObject({
+      updateMode: 'automatic',
+      canDownloadUpdate: true,
+      canInstallUpdate: true,
+      manualUpdateReason: '',
+    });
+    expect(getUpdateCapabilities('linux', true, false, false)).toMatchObject({
+      updateMode: 'manual',
+      canDownloadUpdate: false,
+      canInstallUpdate: false,
+      manualUpdateReason: 'linux-not-appimage',
+    });
   });
 
   it('compares stable semantic versions', () => {
@@ -235,7 +259,7 @@ describe('release update checks', () => {
         tag_name: 'v0.2.0',
         published_at: '2026-07-27T00:00:00Z',
         body: 'Changes',
-        html_url: 'https://github.com/LBEILC/NovelAIPromptStudio/releases/tag/v0.2.0',
+        html_url: `${UPDATE_RELEASES_URL}/tag/v0.2.0`,
       }),
     }));
     expect(result).toMatchObject({
@@ -249,8 +273,7 @@ describe('release update checks', () => {
 
 it('downloads the release attachment and falls back to Markdown when absent or invalid', async () => {
   const notes = { schema: 'nps-release-notes/1', version: '1.2.0', date: '2026-10-20', items: [] };
-  const asset =
-    'https://github.com/LBEILC/NovelAIPromptStudio/releases/download/v1.2.0/release-notes.json';
+  const asset = `${UPDATE_RELEASES_URL}/download/v1.2.0/release-notes.json`;
   const release = {
     tag_name: 'v1.2.0',
     body: '# Markdown',

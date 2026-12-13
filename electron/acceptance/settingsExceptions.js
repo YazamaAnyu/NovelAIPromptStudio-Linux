@@ -96,7 +96,7 @@ export async function settingsExceptionChecks({ h, commandHandlers, preferences,
       latestVersion: '99.0.0',
       updateMode: 'manual',
       canDownloadUpdate: false,
-      releaseUrl: 'https://github.com/LBEILC/NovelAIPromptStudio/releases/tag/v99.0.0',
+      releaseUrl: 'https://github.com/YazamaAnyu/NovelAIPromptStudio-Linux/releases/tag/v99.0.0',
       error: '',
     });
     commandHandlers['updates.open-release'] = ({ url }) => {
@@ -109,7 +109,8 @@ export async function settingsExceptionChecks({ h, commandHandlers, preferences,
     await h.until(() => !!opened, '下载页命令完成');
     await h.check(
       'macOS 手动更新打开已知发布页',
-      () => opened === 'https://github.com/LBEILC/NovelAIPromptStudio/releases/tag/v99.0.0',
+      () =>
+        opened === 'https://github.com/YazamaAnyu/NovelAIPromptStudio-Linux/releases/tag/v99.0.0',
     );
     await h.screenshot('032-update-macos');
   } finally {

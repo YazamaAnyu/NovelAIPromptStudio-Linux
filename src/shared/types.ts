@@ -405,7 +405,12 @@ export interface UpdateCapabilities {
   updateMode: 'automatic' | 'manual';
   canDownloadUpdate: boolean;
   canInstallUpdate: boolean;
-  manualUpdateReason: '' | 'development' | 'unsigned-macos' | 'unsupported-platform';
+  manualUpdateReason:
+    | ''
+    | 'development'
+    | 'unsigned-macos'
+    | 'linux-not-appimage'
+    | 'unsupported-platform';
 }
 export interface UpdateSourceSettings {
   source: 'github' | 'mirrorchyan';

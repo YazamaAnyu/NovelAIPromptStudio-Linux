@@ -628,7 +628,7 @@ export async function settingsChecks(context, restart) {
         const url = new URL(doubles.calls.at(-1).value);
         return (
           url.origin === 'https://github.com' &&
-          url.pathname === '/LBEILC/NovelAIPromptStudio/issues/new' &&
+          url.pathname === '/YazamaAnyu/NovelAIPromptStudio-Linux/issues/new' &&
           url.searchParams.get('labels') === expected &&
           [...url.searchParams.keys()].sort().join() === 'labels,title'
         );

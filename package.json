@@ -6,6 +6,7 @@
   "description": "A local-first asset and prompt manager for NovelAI Diffusion V4/V4.5.",
   "license": "GPL-3.0-only",
   "productName": "NovelAI Prompt Studio",
+  "desktopName": "novelai-prompt-studio.desktop",
   "author": "LBEILC",
   "main": "electron/main.js",
   "scripts": {
@@ -16,6 +17,7 @@
     "dev": "concurrently -k \"vite\" \"wait-on http://127.0.0.1:5173 && electron . --dev\"",
     "dev:demo": "concurrently -k \"vite\" \"wait-on http://127.0.0.1:5173 && electron . --dev --profile=demo\"",
     "build": "vite build",
+    "package:linux": "npm run fonts:check && npm run build && electron-builder --linux --x64 --publish never",
     "dso:update": "node scripts/update-dso-dictionary.mjs",
     "dso:verify": "node scripts/update-dso-dictionary.mjs --check",
     "icons:generate": "node scripts/generate-app-icons.mjs",
@@ -132,8 +134,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "LBEILC",
-        "repo": "NovelAIPromptStudio",
+        "owner": "YazamaAnyu",
+        "repo": "NovelAIPromptStudio-Linux",
         "releaseType": "release"
       }
     ],
@@ -155,6 +157,25 @@
       "hardenedRuntime": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist"
+    },
+    "linux": {
+      "icon": "build/icons",
+      "target": [
+        "AppImage"
+      ],
+      "artifactName": "NovelAI-Prompt-Studio-${version}-${arch}.${ext}",
+      "executableName": "novelai-prompt-studio",
+      "syncDesktopName": true,
+      "category": "Graphics",
+      "synopsis": "NovelAI 提示词与图片管理",
+      "description": "从 NovelAI 图片读取提示词、编辑并生成新版本，本地保存图片库和草稿。",
+      "desktop": {
+        "entry": {
+          "Name": "NovelAI Prompt Studio",
+          "Comment": "NovelAI 提示词与图片管理",
+          "StartupWMClass": "novelai-prompt-studio"
+        }
+      }
     },
     "nsis": {
       "installerIcon": "build/icons/icon.ico",

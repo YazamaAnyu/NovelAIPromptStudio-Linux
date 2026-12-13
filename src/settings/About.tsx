@@ -50,7 +50,7 @@ const LICENSES = [
   ['Remix Icon', remixLicense],
   ['DanbooruSearchOnline', dictionaryLicense],
 ];
-export const ISSUES = 'https://github.com/LBEILC/NovelAIPromptStudio/issues/new';
+export const ISSUES = 'https://github.com/YazamaAnyu/NovelAIPromptStudio-Linux/issues/new';
 // 打开更新日志（macOS"帮助"菜单、新功能卡片最后一页）：发出时关于页可能还没显示（藏着的页面收不到事件），
 // 先记下来，关于页显示时再打开
 const OPEN_CHANGELOG = 'studio:open-changelog';
@@ -89,6 +89,8 @@ const SOURCES = [
   ['github', 'GitHub'],
   ['mirrorchyan', 'Mirror酱'],
 ] as const;
+/** Linux 版只从 GitHub 更新：Mirror酱 没有这个构建的更新包。 */
+const LINUX_SOURCES = SOURCES.filter(([id]) => id === 'github');
 const day = (iso?: string) => {
   const d = iso ? new Date(iso) : null;
   if (!d || Number.isNaN(d.getTime())) return '';
@@ -104,7 +106,8 @@ function UpdateSourceRows({ u }: { u: ReturnType<typeof useUpdates> }) {
   const [show, setShow] = useState(false);
   useEffect(() => setCdk(saved?.cdk || ''), [saved?.cdk]);
   if (!saved) return null;
-  const mirror = saved.source === 'mirrorchyan';
+  const linux = st?.platform === 'linux';
+  const mirror = !linux && saved.source === 'mirrorchyan';
   const checking = st?.phase === 'checking';
   // 状态里的 Mirror酱 结果只对已保存的 CDK 有意义；输入框里改了还没离开时先不显示旧结论
   const editing = cdk.trim() !== saved.cdk;
@@ -149,8 +152,8 @@ function UpdateSourceRows({ u }: { u: ReturnType<typeof useUpdates> }) {
       >
         <Seg
           label="更新源"
-          items={SOURCES}
-          value={saved.source}
+          items={linux ? LINUX_SOURCES : SOURCES}
+          value={linux ? 'github' : saved.source}
           onChange={(v) => void u.changeSource(v).catch(failed)}
         />
       </Row>
@@ -229,9 +232,22 @@ export function About({ onInstallUpdate }: { onInstallUpdate: () => Promise<unkn
   const found =
     !!st && (st.hasUpdate || ['available', 'downloading', 'downloaded'].includes(st.phase));
   const failed = !found && !checking && !!(u.error || st?.error);
-  const manual = st?.platform === 'darwin' && st.updateMode === 'manual';
+  const linux = st?.platform === 'linux';
+  const manual = st?.updateMode === 'manual';
+  const manualHint =
+    st?.platform === 'darwin'
+      ? 'macOS 须前往下载页手动安装（安装包未签名）'
+      : linux
+        ? 'Linux 版需要以 AppImage 运行才能应用内更新'
+        : '当前平台只能手动更新';
+  const manualLongHint =
+    st?.platform === 'darwin'
+      ? '当前 macOS 版本未签名，无法在应用内直接安装更新。发现新版本后，请从 GitHub Release 下载对应安装包并手动替换应用'
+      : linux
+        ? '当前 Linux 版不是以 AppImage 运行，无法在应用内直接安装更新。发现新版本后，请从 GitHub Release 下载新的 AppImage 并手动替换'
+        : '当前平台不支持应用内安装更新，请从 GitHub Release 手动下载新版本';
   const p = Math.round(st?.progress || 0);
-  const mirror = u.source?.source === 'mirrorchyan';
+  const mirror = !linux && u.source?.source === 'mirrorchyan';
   const cdkProblem = mirror && CDK_PROBLEMS.includes(st?.mirrorCode ?? 0);
   // 选了 Mirror酱 但这次要从 GitHub 下载时说一句为什么（2.50）
   const downloadHint =
@@ -273,7 +289,7 @@ export function About({ onInstallUpdate }: { onInstallUpdate: () => Promise<unkn
                 : st.phase === 'error' && st.error && !cdkProblem
                   ? `下载失败：${st.error}`
                   : manual
-                    ? 'macOS 须前往下载页手动安装（安装包未签名）'
+                    ? manualHint
                     : fresh
                       ? releaseCounts(fresh)
                       : waited
@@ -385,9 +401,7 @@ export function About({ onInstallUpdate }: { onInstallUpdate: () => Promise<unkn
           </>,
           found && st?.phase === 'available' && downloadHint,
           st && !st.packaged && '开发模式仅检查官方稳定版本，不会下载或安装更新',
-          st?.packaged &&
-            manual &&
-            '当前 macOS 版本未签名，无法在应用内直接安装更新。发现新版本后，请从官方 Release 下载对应安装包并手动替换应用',
+          st?.packaged && manual && manualLongHint,
         ]}
       >
         {/* 发现新版本以后也能再检查：期间又发了更新的版本，要能换成最新的（用户 10-29）；只有正在下载时不行 */}

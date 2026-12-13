@@ -1,0 +1,96 @@
+name: Build Linux AppImage
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的已有标签（例如 v2.2.1）'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  linux:
+    name: Package and release Linux x64 AppImage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore pinned MiSans VF
+        id: misans-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: .local/fonts/MiSansVF.ttf
+          enableCrossOsArchive: true
+          key: misans-v4.003-5daf8d5447bfd423cfdec94a0e07c53b205892223ccc6ea21b7b8a37248b44d9
+      - name: Download MiSans on cache miss
+        if: steps.misans-cache.outputs.cache-hit != 'true'
+        run: npm run fonts
+      - run: npm run fonts:check
+      - name: Save verified MiSans on cache miss
+        if: steps.misans-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .local/fonts/MiSansVF.ttf
+          enableCrossOsArchive: true
+          key: misans-v4.003-5daf8d5447bfd423cfdec94a0e07c53b205892223ccc6ea21b7b8a37248b44d9
+
+      - name: Verify release tag
+        run: node scripts/verify-release-tag.mjs "$RELEASE_TAG"
+
+      - run: npm test
+      - run: npm run typecheck
+
+      - name: Build AppImage
+        run: npm run package:linux
+
+      - run: npm run verify:fonts:package
+
+      - name: Verify updater metadata references the AppImage
+        run: node scripts/verify-update-artifacts.mjs release
+
+      - name: Add structured release notes asset
+        run: node scripts/prepare-release-notes.mjs "$RELEASE_TAG" release
+
+      - name: Create checksums
+        working-directory: release
+        run: |
+          sha256sum *.AppImage latest-linux.yml > SHA256SUMS.txt
+          if [ -f release-notes.json ]; then sha256sum release-notes.json >> SHA256SUMS.txt; fi
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          assets=(release/*.AppImage release/latest-linux.yml release/SHA256SUMS.txt)
+          if [ -f release/release-notes.json ]; then assets+=(release/release-notes.json); fi
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${assets[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "NovelAI Prompt Studio Linux $RELEASE_TAG" \
+              --generate-notes \
+              --verify-tag
+          fi

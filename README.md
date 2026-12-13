@@ -4,170 +4,159 @@
     <img src="./doc/screenshots/readme-banner-light.webp" alt="NovelAI Prompt Studio：从一张图读出提示词，在本地整理、修改，直接生成新的一版">
   </picture>
 
+  <h2>NovelAI Prompt Studio · Linux 个人构建</h2>
+
   <p>
-    <a href="https://github.com/LBEILC/NovelAIPromptStudio/releases/latest"><strong>下载最新版</strong></a>
+    个人自用的 Linux AppImage 打包，不是官方发布渠道。
+    <br>
+    上游项目：<a href="https://github.com/LBEILC/NovelAIPromptStudio">LBEILC/NovelAIPromptStudio</a>
     ·
-    <a href="./doc/guide.md">使用指南</a>
-    ·
-    <a href="#用它做的图">案例图</a>
-    ·
-    <a href="#数据都在本机">数据与隐私</a>
+    本仓库：<a href="https://github.com/YazamaAnyu/NovelAIPromptStudio-Linux">YazamaAnyu/NovelAIPromptStudio-Linux</a>
   </p>
-
-  <a href="https://github.com/LBEILC/NovelAIPromptStudio/releases/latest"><img src="https://img.shields.io/github/v/release/LBEILC/NovelAIPromptStudio?display_name=tag&style=flat-square&label=Release" alt="最新版本"></a>
-  <a href="https://github.com/LBEILC/NovelAIPromptStudio/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/LBEILC/NovelAIPromptStudio/release.yml?style=flat-square&label=Build" alt="构建状态"></a>
-  <img src="https://img.shields.io/badge/Windows%20%7C%20macOS-supported-d4351c?style=flat-square" alt="支持 Windows 和 macOS">
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/LBEILC/NovelAIPromptStudio?style=flat-square" alt="许可证"></a>
-  <img src="https://img.shields.io/badge/QQ%E7%BE%A4-485594229-12b7f5?style=flat-square" alt="QQ 群 485594229">
-
-  <p>使用中遇到问题、有想法或想交流作品，欢迎加 QQ 群 <strong>485594229</strong>。</p>
 </div>
 
 ![工作台：提示词按块整理，改完直接生成，新的一版出现在左边的版本栏](./doc/screenshots/readme-workbench.webp)
 
-## 它能做什么
+## 这是什么
 
-一张 NovelAI 图片里存着当时的提示词、每个角色、负面提示词和全部参数。NovelAI Prompt Studio 把它们读出来，让你在本地看懂、整理、修改，再用你自己的 NovelAI 账号生成新的一版。每一版从哪来、改了什么都自动记下，生成的图自动进图片库。
+[NovelAI Prompt Studio](https://github.com/LBEILC/NovelAIPromptStudio) 是一个本地优先的 NovelAI 提示词与图片管理桌面应用：从图片里读出提示词、角色和参数，在本地整理修改，再用自己的 NovelAI 账号生成新版本。
+
+这个仓库是我个人使用的 **Linux 分支**，只做三件事：
+
+- 提供 Linux x64 **AppImage** 构建；
+- 让软件从**本仓库的 GitHub Releases** 检查和安装更新；
+- 跟随上游更新，保留原作者署名和 GPL-3.0 许可。
+
+它**不是官方软件**，与 NovelAI、Anlatan 没有隶属或背书关系。Windows 和 macOS 用户请使用[上游 Releases](https://github.com/LBEILC/NovelAIPromptStudio/releases/latest)。
+
+## 主要功能
 
 | 读出 | 整理 | 生成 | 留存 |
 | --- | --- | --- | --- |
-| 拖进来、粘贴或打开文件，识别 V4、V4.5、V5 | 提示词按块显示，也能像网页一样直接改文字 | 从这张图的参数出发，生成前就知道花多少 | 生成的图自动进图片库，一个作品一组 |
+| 拖进来、粘贴或打开文件，识别 NovelAI V4、V4.5、V5 | 提示词按块显示，也能像网页一样直接改文字 | 从这张图的参数出发，生成前就知道花多少 | 生成的图自动进图片库，一个作品一组 |
 | 分开自己写的和 NovelAI 自动加的 | 五万多条内置中文译文，离线翻译和分类 | 排队、随机池、局部重绘、扩图、导演工具 | 搜索、筛选、收藏集，导出分享原图 |
 
-**人和 Agent 两个入口。** 每项能力都是一条命令：你在界面里用，Claude Code、Codex 这类 Agent 通过命令行工具 `nai-studio` 用同一套。Agent 发起的生成默认要你确认后才发出。
+还有版本栏和分支总览、修图工具、图片库、内置 AI、翻译词典，以及给 Claude Code、Codex 这类 Agent 用的 `nai-studio` 命令行。Agent 发起的生成默认要确认后才会发出。
 
-## 用它做的图
+功能和用法与上游一致，详细说明见上游的[使用指南](https://github.com/LBEILC/NovelAIPromptStudio/blob/main/doc/guide.md)。本分支只在平台相关的地方做了调整。
 
-下面 24 张都是在软件里用 V5 生成的，角色是原创的。原图在 [`demo/images/showcase`](./demo/images/showcase)，提示词、角色和参数都还在图里：下载一张拖进软件，就能看到它是怎么写的。
+## 下载与安装
 
-**晨间面包店**
-![晨间面包店](./doc/screenshots/showcase/bakery.webp)
+本仓库的 [Releases](https://github.com/YazamaAnyu/NovelAIPromptStudio-Linux/releases) 提供 Linux x64 AppImage：
 
-**天文台的夜**
-![天文台的夜](./doc/screenshots/showcase/observatory.webp)
-
-**雨季的花伞街**
-![雨季的花伞街](./doc/screenshots/showcase/umbrella-street.webp)
-
-**夏日水族馆**
-![夏日水族馆](./doc/screenshots/showcase/aquarium.webp)
-
-**雪地小站**
-![雪地小站](./doc/screenshots/showcase/snow-station.webp)
-
-**霓虹屋顶**
-![霓虹屋顶](./doc/screenshots/showcase/neon-rooftop.webp)
-
-## 改了就生成，每一版都记着
-
-![版本栏：停在一版上弹出和上一版的完整对比，别的分支在分叉处带一排小图](./doc/screenshots/readme-versions.webp)
-
-改完提示词点"生成"，新的一版出现在版本栏里，写着相对上一版改了什么。回到旧版本接着改，自动分出新分支，别的分支在分叉处带一排小图，点开就地展开；停在缩略图上看大图，停在别处看和上一版的完整对比。生成中也能接着排队；随机池让每张图各抽一次画师串或动作，一次生成 20 张就是 20 种组合。
-
-![分支总览：所有分支铺在一张能缩放、拖动的画布上，每一版是一张卡片](./doc/screenshots/readme-branchmap.webp)
-
-分支多了就打开**分支总览**：这个作品的所有分支铺在一张画布上，每条分支一行，从哪一版分出来的用线连着。像看大图一样滚轮缩放、拖动，缩小看结构，放大看每一版的全部图和改了什么；能按 Tag 找版本、收起分支、用小地图移动，按住 Ctrl 点两版直接对比。几百版也不乱。
-
-## 修图不用离开软件
-
-![局部重绘：在图上涂要重画的地方，软件自动框出范围，画完贴回原位](./doc/screenshots/readme-inpaint.webp)
-
-图片下面一排操作：放大、增强、局部重绘、扩图，还有去背景、上色、换表情这些导演工具。每样都先写好尺寸和价格，结果是新的一版，可以和修之前并排或叠在一起对比。
-
-## 图片库：用过的提示词找得回来
-
-![图片库：等高排列的图片，右边是选中那张的提示词](./doc/screenshots/readme-library.webp)
-
-导入图片、ZIP 或整个文件夹，一个作品折叠成一组。按 Tag、译文、模型、日期筛选，选中一张就能复制它的提示词，或者送回工作台接着改。也可以多选导出成 ZIP 分享：导出的是原图，对方拖进来就能看到提示词。
-
-## Agent 帮你做，你来确认
-
-![Agent 待确认：Agent 排好的生成任务，确认后才发出](./doc/screenshots/readme-agent.webp)
-
-在"设置 → Agent"里安装命令行工具和配套技能，Agent 就能读提示词、改草稿、整理图片库、排队生成。花钱的操作进"待确认"，你点了才发出；永久删除、改设置、读密钥这些它做不了。
-
-```sh
-nai-studio workbench.list
-nai-studio library.search --json '{"query":"rain","limit":20}'
+```text
+NovelAI-Prompt-Studio-<版本>-x86_64.AppImage
 ```
 
-## 快速开始
-
-1. 在 [Releases](https://github.com/LBEILC/NovelAIPromptStudio/releases/latest) 下载安装包（国内也可以在 [Mirror酱](https://mirrorchyan.com/zh/projects?rid=NovelAIPromptStudio) 下载），把一张 NovelAI 生成的图拖进窗口。
-2. 想在软件里生成：到"设置 → NovelAI 账号"填入持久令牌，也可以用中转站。
-3. 想让 Agent 来用：到"设置 → Agent"安装命令行工具，把技能交给你的 Agent。
-
-| 平台 | 安装包 |
-| --- | --- |
-| Windows x64 | `NovelAI-Prompt-Studio-Setup-*-x64.exe` |
-| macOS Apple 芯片（M 系列） | `NovelAI-Prompt-Studio-*-arm64.dmg` |
-| macOS Intel | `NovelAI-Prompt-Studio-*-x64.dmg` |
-
-> [!NOTE]
-> macOS 安装包已签名并经过 Apple 公证，下载后拖进"应用程序"就能打开。Windows 安装包还没有签名，系统可能会弹出安全提示。请只从本仓库的 Releases 页面或 Mirror酱 下载。
->
-> 1.9.3 及更早的 macOS 版本如果提示"已损坏，无法打开"，在终端运行一次下面这行再打开，或者直接换成最新版：
->
-> ```sh
-> xattr -dr com.apple.quarantine "/Applications/NovelAI Prompt Studio.app"
-> ```
-
-每个功能怎么用、在哪，见[使用指南](./doc/guide.md)；软件里"设置 → 帮助"也能搜索全部功能和快捷键。
-
-## 数据都在本机
-
-- 图片、草稿、版本、图片库、词典和设置都存在这台电脑上，不用注册账号。
-- 只有生成和修图时，才用你自己的令牌把提示词和参数发给 NovelAI（或你填的中转站）；修图和图生图会带上要处理的那一张图，别的图不会发出去。
-- 令牌、Key 和登录信息用系统的加密能力保存，不进备份和诊断；Agent 和命令行读不到。
-- 原图不会被改写；删除只是移进回收站，可以恢复。
-
-每项操作会不会联网、动不动原图，见指南里的[数据与隐私](./doc/guide.md#数据与隐私)。
-
-## 常见问题
-
-<details>
-<summary><strong>生成要花钱吗？</strong></summary>
-
-和在 NovelAI 网页上一样，按 NovelAI 的规则扣你账号里的 Anlas 或 V5 免费用量，软件本身不收费。生成前一直显示这次要花多少，超出免费范围时说明原因，可以一键改回免费的尺寸。
-</details>
-
-<details>
-<summary><strong>这样用符合 NovelAI 的条款吗？</strong></summary>
-
-NovelAI 的公开接口文档写明第三方工具可以向用户索取持久令牌；但生成接口要求请求由人的操作发起，服务条款也限制自动化。所以软件默认一张一张地发，无人值守的连续生成默认关闭，Agent 的生成默认要你确认。这是非官方工具，**是否符合条款由你自己判断并承担**。
-</details>
-
-<details>
-<summary><strong>这是 NovelAI 官方的软件吗？</strong></summary>
-
-不是。这是面向 NovelAI 工作流的第三方工具，与 NovelAI 或 Anlatan 没有隶属或背书关系。
-</details>
-
-更多问题见[使用指南](./doc/guide.md#常见问题)。
-
-## 现在的状态
-
-2.0 把分支做成了主角：版本栏能看大图和分支小图，分支总览把所有分支铺在一张画布上。遇到问题或者想要什么功能，欢迎在 [Issues](https://github.com/LBEILC/NovelAIPromptStudio/issues) 里说。
-
-## 参与开发
-
-需要 [Node.js 22 或 24](https://nodejs.org/) 及 npm。
+安装到用户目录（推荐，应用内更新需要这个文件可写）：
 
 ```bash
-git clone https://github.com/LBEILC/NovelAIPromptStudio.git
-cd NovelAIPromptStudio
-npm ci
-npm run fonts   # 下载并校验界面字体 MiSans（只需一次）
-npm run dev
+mkdir -p ~/Applications
+mv ~/下载/NovelAI-Prompt-Studio-*.AppImage ~/Applications/NovelAI-Prompt-Studio.AppImage
+chmod +x ~/Applications/NovelAI-Prompt-Studio.AppImage
+~/Applications/NovelAI-Prompt-Studio.AppImage
 ```
 
-`npm test`、`npm run typecheck`、`npm run build`、`npm run verify:app`（启动真实应用做自动化验收）、`npm run package`。提交改动前请阅读[项目文档索引](./doc/README.md)；维护者发版前请阅读[发版指南](./doc/release-guide.md)。
+- AppImage 需要 FUSE 2。如果系统没有 FUSE，可以用
+  `~/Applications/NovelAI-Prompt-Studio.AppImage --appimage-extract-and-run` 临时运行，但应用内更新仍建议安装 FUSE。
+- 也可以把 AppImage 放进应用菜单或创建桌面快捷方式；文件名不带版本号时，应用内更新会直接覆盖原文件。
+- 首次运行会在 `~/.config/NovelAI Prompt Studio` 创建配置、数据库和图片目录。
 
-## 许可证
+## 应用内更新
 
-`v0.9.2` 之后的版本采用 [GNU GPLv3](./LICENSE)（`GPL-3.0-only`），`v0.9.2` 及更早的版本继续适用 Apache License 2.0，详见 [`LICENSES/README.md`](./LICENSES/README.md)。用户导入的图片、提示词与其他个人数据不因使用本应用而改用 GPLv3。
+- 打开「设置 → 关于与更新」，点「检查更新」；启动约 6 秒后也会自动检查一次，可以在同一页关闭自动检查。
+- 检查走本仓库 Releases 里的 `latest-linux.yml`，不依赖 GitHub API 的匿名额度；更新说明从同一版本的 `release-notes.json` 读取。
+- 发现新版本后点「下载」，下载完成再点「重启并安装」。新 AppImage 会替换当前正在运行的文件，工作台标签页和草稿会保留。
+- **只有以 AppImage 运行、并且文件所在目录可写时才能应用内安装。** 放在 `/opt`、`/usr` 等需要 root 的目录时请手动下载替换。
+- Linux 版不提供 Mirror酱 更新源；「更新源」里只显示 GitHub。
 
-内置中文 Tag 数据来自 GPLv3 项目 [DanbooruSearchOnline](https://github.com/SuzumiyaAkizuki/DanbooruSearchOnline)，见 [`third_party/DanbooruSearchOnline`](./third_party/DanbooruSearchOnline/README.md)。MiSans VF 不包含在仓库中，`npm run fonts` 从小米官方下载并校验，发布包含该字体及许可。
+如果更新检查失败，可以直接到 [Releases](https://github.com/YazamaAnyu/NovelAIPromptStudio-Linux/releases) 手动下载最新的 AppImage 覆盖旧文件。
+
+## 数据与隐私
+
+- 图片、草稿、版本、图片库、词典和设置都保存在本机，不需要注册账号。
+- 数据目录：`~/.config/NovelAI Prompt Studio`（SQLite、`assets/` 图片、`data/preferences.json` 等）。
+- 只有生成和修图时，才用你自己的令牌把提示词和参数发给 NovelAI（或你填写的中转站）；修图和图生图只发送要处理的那一张图。
+- 令牌、Key 和登录信息使用系统密钥环（KDE Wallet / GNOME Keyring）加密保存，不进备份和诊断。
+- 从 Windows 迁移时，图片、SQLite 数据库和草稿可以复制到 Linux 的对应目录；但 Windows DPAPI 加密的令牌在 Linux 上无法解密，需要在「设置 → NovelAI 账号」重新填写。
+- 详细的数据与联网说明见上游指南的[数据与隐私](https://github.com/LBEILC/NovelAIPromptStudio/blob/main/doc/guide.md#数据与隐私)。
+
+## 从源码构建
+
+需要 Node.js 22 或 24，以及 npm：
+
+```bash
+git clone git@github.com:YazamaAnyu/NovelAIPromptStudio-Linux.git
+cd NovelAIPromptStudio-Linux
+npm ci
+npm run fonts      # 下载并校验 MiSans，只需一次
+npm run package:linux
+```
+
+产物：
+
+```text
+release/NovelAI-Prompt-Studio-<版本>-x86_64.AppImage
+release/latest-linux.yml
+```
+
+开发与检查：
+
+```bash
+npm run dev          # Vite + Electron
+npm test             # Vitest
+npm run typecheck
+npm run build
+```
+
+> 本机测试环境：CachyOS（Arch 系）、KDE Plasma 6.8、Wayland、NVIDIA 3060 Laptop。Wayland 下会出现 Vulkan/色彩管理的 Chromium 警告，不影响运行；如果界面卡顿，可在设置里关闭透明效果或改用 X11 启动。
+
+## 发布新版本
+
+1. 同步上游并修改版本号（`package.json`、`package-lock.json` 顶层和 `packages[""]`），在 `release-notes/<版本>.json` 写好更新说明。
+2. 提交后打标签并推送：
+
+   ```bash
+   git tag v2.2.2
+   git push origin main
+   git push origin v2.2.2
+   ```
+
+3. GitHub Actions 的 [`release-linux.yml`](./.github/workflows/release-linux.yml) 会运行测试、构建 AppImage，并上传：
+   - `NovelAI-Prompt-Studio-<版本>-x86_64.AppImage`
+   - `latest-linux.yml`（应用内更新用）
+   - `release-notes.json`（结构化更新说明）
+   - `SHA256SUMS.txt`
+
+已安装的 AppImage 下一次检查更新时会读到新的 `latest-linux.yml`。
+
+## 与上游的差异
+
+| 位置 | 改动 |
+| --- | --- |
+| `package.json` | 增加 `linux` AppImage 目标、`package:linux` 脚本；`publish` 指向本仓库 |
+| `electron/updates.js` | 更新仓库改为本仓库；增加 Linux AppImage 更新能力；结构化更新说明直接从 Release 资产读取 |
+| `electron/updateService.js` | Linux 强制使用 GitHub 源；自动检查不再额外请求 GitHub API |
+| `src/settings/About.tsx` | Linux 隐藏 Mirror酱 更新源，补充 Linux 手动更新提示 |
+| `.github/workflows/release-linux.yml` | 替代上游的 Windows/macOS 发布工作流，只构建 Linux AppImage |
+| `README.md`、`doc/guide.md` | 改写为 Linux 个人构建说明 |
+
+上游的 Windows/macOS 打包配置和代码仍保留在仓库里，但本分支不发布对应安装包。
+
+## 已知限制
+
+- 只构建 **Linux x64 AppImage**，没有 deb/rpm、arm64 或 Flatpak。
+- 不做代码签名；应用内更新依赖 GitHub Releases 的 `sha512` 校验，不校验发布者签名。
+- 上游对 Windows/macOS 的更新逻辑仍保留，但本分支的更新源已经指向本仓库。
+- 合并上游时，`package.json`、`electron/updates.js`、`electron/updateService.js` 和 `.github/workflows/` 是最容易冲突的地方。
+
+## 许可证与致谢
+
+- 本项目沿用上游的 [GNU GPLv3](./LICENSE)（`GPL-3.0-only`）。`v0.9.2` 及更早版本为 Apache License 2.0，详见 [`LICENSES/README.md`](./LICENSES/README.md)。
+- 原作者：[LBEILC](https://github.com/LBEILC)，上游仓库：[NovelAIPromptStudio](https://github.com/LBEILC/NovelAIPromptStudio)。
+- 内置中文 Tag 数据来自 GPLv3 项目 [DanbooruSearchOnline](https://github.com/SuzumiyaAkizuki/DanbooruSearchOnline)，见 [`third_party/DanbooruSearchOnline`](./third_party/DanbooruSearchOnline/README.md)。
+- 界面字体 MiSans VF 不包含在仓库中，`npm run fonts` 从小米官方下载并校验。
+- 用户导入的图片、提示词和其他个人数据不因使用本应用而改用 GPLv3。
 
 ---
 

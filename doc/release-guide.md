@@ -1,5 +1,7 @@
 # 发版指南
 
+> **本仓库是 Linux 个人构建**：实际发布流程见 [README 的「发布新版本」](../README.md#发布新版本) 和 [`.github/workflows/release-linux.yml`](../.github/workflows/release-linux.yml)。本分支只构建 Linux x64 AppImage，不发布 Windows/macOS 安装包。下面保留的是上游发版说明，供同步上游时参考。
+
 本文说明 NovelAI Prompt Studio 当前的正式发版流程。仓库通过 [GitHub Actions](../.github/workflows/release.yml) 在 Windows 和 macOS runner 上构建安装包，并在版本标签推送后创建 GitHub Release。
 
 ## 发布流程

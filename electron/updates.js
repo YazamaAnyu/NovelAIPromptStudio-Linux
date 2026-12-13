@@ -1,4 +1,10 @@
 import { validateReleaseNotes } from '../src/lib/releaseNotes.js';
+export const UPDATE_OWNER = 'YazamaAnyu';
+export const UPDATE_REPO = 'NovelAIPromptStudio-Linux';
+export const UPDATE_REPO_SLUG = `${UPDATE_OWNER}/${UPDATE_REPO}`;
+export const UPDATE_RELEASES_URL = `https://github.com/${UPDATE_REPO_SLUG}/releases`;
+export const UPDATE_ISSUES_URL = `https://github.com/${UPDATE_REPO_SLUG}/issues/new`;
+
 // Use the state captured before checking so transient events cannot erase a download.
 export function transitionUpdateCheck(state, result) {
   if (state.phase === 'downloading') return state;
@@ -46,12 +52,21 @@ export function installUpdateAfterClosingDatabase(updater, database, onInstallEr
   }
 }
 
-export function getUpdateCapabilities(platform, packaged, macAutomaticUpdates = false) {
+export function getUpdateCapabilities(
+  platform,
+  packaged,
+  macAutomaticUpdates = false,
+  linuxAppImage = false,
+) {
   const automaticUpdates =
-    Boolean(packaged) && (platform === 'win32' || (platform === 'darwin' && macAutomaticUpdates));
+    Boolean(packaged) &&
+    (platform === 'win32' ||
+      (platform === 'darwin' && macAutomaticUpdates) ||
+      (platform === 'linux' && linuxAppImage));
   let manualUpdateReason = '';
   if (!packaged) manualUpdateReason = 'development';
   else if (platform === 'darwin' && !automaticUpdates) manualUpdateReason = 'unsigned-macos';
+  else if (platform === 'linux' && !automaticUpdates) manualUpdateReason = 'linux-not-appimage';
   else if (!automaticUpdates) manualUpdateReason = 'unsupported-platform';
 
   return {
@@ -80,7 +95,7 @@ export function compareVersions(left, right) {
 
 export async function checkForUpdates(currentVersion, fetcher) {
   const response = await fetcher(
-    'https://api.github.com/repos/LBEILC/NovelAIPromptStudio/releases/latest',
+    `https://api.github.com/repos/${UPDATE_REPO_SLUG}/releases/latest`,
     {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'NovelAI-Prompt-Studio' },
     },
@@ -100,7 +115,7 @@ export async function checkForUpdates(currentVersion, fetcher) {
       if (
         url.protocol !== 'https:' ||
         url.hostname !== 'github.com' ||
-        !url.pathname.startsWith('/LBEILC/NovelAIPromptStudio/releases/download/')
+        !url.pathname.startsWith(`/${UPDATE_REPO_SLUG}/releases/download/`)
       )
         throw Error('Unexpected release asset URL');
       const response = await fetcher(url.href, { signal: AbortSignal.timeout(10_000) });
@@ -124,8 +139,32 @@ export async function checkForUpdates(currentVersion, fetcher) {
     notes: String(release.body || '')
       .trim()
       .slice(0, 4_000),
-    releaseUrl: String(
-      release.html_url || 'https://github.com/LBEILC/NovelAIPromptStudio/releases/latest',
-    ),
+    releaseUrl: String(release.html_url || `${UPDATE_RELEASES_URL}/latest`),
   };
+}
+
+/**
+ * Read the structured notes attached to one release directly from its download
+ * URL. This avoids the unauthenticated GitHub API rate limit during automatic
+ * checks, which use electron-updater's latest-linux.yml instead.
+ */
+export async function fetchReleaseNotes(version, fetcher) {
+  const tag = String(version || '')
+    .replace(/^v/i, '')
+    .trim();
+  if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(tag)) return null;
+  try {
+    const response = await fetcher(
+      `${UPDATE_RELEASES_URL}/download/v${encodeURIComponent(tag)}/release-notes.json`,
+      { signal: AbortSignal.timeout(10_000) },
+    );
+    if (!response.ok) {
+      await response.body?.cancel();
+      return null;
+    }
+    const notes = validateReleaseNotes(await response.json());
+    return notes.version === tag ? notes : null;
+  } catch {
+    return null;
+  }
 }

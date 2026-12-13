@@ -253,7 +253,7 @@ nai-studio library.search --json '{"query":"rain","limit":20}'
 
 | 类别 | 当前支持 |
 | --- | --- |
-| 操作系统 | Windows x64、macOS Apple 芯片、macOS Intel |
+| 操作系统 | Linux x64（本个人构建只发布 AppImage）；Windows 和 macOS 请使用[上游 Releases](https://github.com/LBEILC/NovelAIPromptStudio/releases/latest) |
 | NovelAI 提示词 | Diffusion V4、V4.5、V5 |
 | 在软件里生成 | V5 Full / Curated、V4.5 Full / Curated、V4 Full / Curated Preview；图生图（V5、V4.5）；放大、增强、局部重绘、扩图、导演工具 |
 | 工作台图片 | PNG、JPG / JPEG、WEBP |
