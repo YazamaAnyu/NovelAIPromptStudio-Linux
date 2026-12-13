@@ -12,11 +12,18 @@ it('routes real Electron business and updater sessions through local HTTP CONNEC
   delete env.ELECTRON_RUN_AS_NODE;
   try {
     const result = await new Promise((resolve, reject) => {
-      const child = spawn(
-        electron,
-        [fileURLToPath(new URL('./fixtures/networkProbe.js', import.meta.url)), root],
-        { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] },
-      );
+      // GitHub 的 Ubuntu runner 没有配置 SUID sandbox helper；测试子进程也要
+      // 用 --no-sandbox，否则 Electron 会在启动前直接 abort。
+      const args = [
+        ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+        fileURLToPath(new URL('./fixtures/networkProbe.js', import.meta.url)),
+        root,
+      ];
+      const child = spawn(electron, args, {
+        env,
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
       let output = '';
       child.stdout.on('data', (chunk) => {
         output += chunk;
