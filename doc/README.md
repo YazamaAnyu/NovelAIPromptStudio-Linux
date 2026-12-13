@@ -2,6 +2,7 @@
 
 | 文档 | 用途 |
 | --- | --- |
+| [交接文档](../HANDOFF.md) | 给新会话 Agent 的项目状态、同步上游、发版和排错说明 |
 | [使用指南](./guide.md) | 面向使用者：每个功能怎么用、在哪，数据与隐私，快捷键和常见问题 |
 | [自动化验收](./automated-acceptance.md) | `verify:app`、`verify:packaged` 等验收命令怎么用，慢机器模式、按分类运行 |
 | [独立演示环境](./demo-profile.md) | 命名 Profile 的启动方式、隔离边界与演示图库准备 |

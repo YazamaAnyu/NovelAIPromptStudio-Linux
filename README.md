@@ -163,6 +163,8 @@ cat release/linux-unpacked/resources/app-update.yml
 
 `latest-linux.yml` 的版本应与 `package.json` 一致，`app-update.yml` 的 `owner`/`repo` 应指向本仓库。
 
+维护者和 Agent 的完整状态、冲突清单和排错说明见 [HANDOFF.md](./HANDOFF.md)。
+
 ## 发布新版本
 
 1. 同步上游并修改版本号（`package.json`、`package-lock.json` 顶层和 `packages[""]`），在 `release-notes/<版本>.json` 写好更新说明。
