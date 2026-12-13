@@ -331,14 +331,23 @@ const manual = !!st?.packaged && st.updateMode === 'manual';
 
 | 项 | 配置 |
 | --- | --- |
-| 系统 | CachyOS（Arch 系） |
-| 桌面 | KDE Plasma，Wayland |
-| Node | 本机 v26；CI 使用 Node 22；项目要求 Node 22/24 |
+| 系统 | CachyOS Linux（Arch 系，rolling） |
+| 内核 | 7.4.0-rc5-2-cachyos-rc |
+| 桌面 | KDE Plasma 6.8.4 / KWin 6.8.4，Wayland |
+| CPU / 内存 | AMD Ryzen 7 5800H / 31 GiB |
+| 显卡 / 驱动 | NVIDIA GeForce RTX 3060 Laptop GPU / 620.85.02 |
+| 显示 / 缩放 | 2560×1600 @ 165 Hz / 125% |
+| Node | 本机 v26.15.0；CI 使用 Node 22；项目要求 Node 22/24 |
+| npm | 12.2.3 |
+| Electron / builder | 43.1.1 / 26.15.3 |
+| FUSE | fuse2 2.9.9-6（`/usr/lib/libfuse.so.2`） |
 | 构建 | `npm ci`、`npm run fonts`（一次）、`npm run package:linux` |
 | 测试 | `npm test`、`npm run typecheck` |
 | 已安装应用 | `~/Applications/NovelAI-Prompt-Studio.AppImage` |
 | 应用菜单 | `~/.local/share/applications/novelai-prompt-studio.desktop` |
 | 图标 | `~/.local/share/icons/hicolor/*/apps/novelai-prompt-studio.png` |
+
+README 的「测试环境」一节有同样的列表，面向用户。
 
 ---
 

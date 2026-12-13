@@ -109,7 +109,38 @@ npm run typecheck
 npm run build
 ```
 
-> 本机测试环境：CachyOS（Arch 系）、KDE Plasma 6.8、Wayland、NVIDIA 3060 Laptop。Wayland 下会出现 Vulkan/色彩管理的 Chromium 警告，不影响运行；如果界面卡顿，可在设置里关闭透明效果或改用 X11 启动。
+> 实际的构建和运行验证环境见下方「测试环境」。
+
+## 测试环境
+
+当前 Linux 构建只在这台机器上验证过；其他发行版、桌面环境和显卡没有逐一测试。
+
+| 项目 | 配置 |
+| --- | --- |
+| 操作系统 | CachyOS Linux（Arch 系，rolling） |
+| 内核 | 7.4.0-rc5-2-cachyos-rc |
+| 桌面环境 | KDE Plasma 6.8.4（KWin 6.8.4） |
+| 显示服务器 | Wayland（`XDG_SESSION_TYPE=wayland`） |
+| CPU | AMD Ryzen 7 5800H with Radeon Graphics |
+| 内存 | 31 GiB |
+| 显卡 | NVIDIA GeForce RTX 3060 Laptop GPU |
+| 显卡驱动 | 620.85.02（NVIDIA 专有驱动） |
+| 显示器 | eDP-1，2560×1600 @ 165 Hz |
+| 缩放 | 125% |
+| Node.js | v26.15.0（项目要求 22/24；GitHub Actions 使用 22） |
+| npm | 12.2.3 |
+| Electron | 43.1.1 |
+| electron-builder | 26.15.3 |
+| FUSE | fuse2 2.9.9-6（`/usr/lib/libfuse.so.2`） |
+| AppImage 安装位置 | `~/Applications/NovelAI-Prompt-Studio.AppImage` |
+
+截至 v2.2.1，在这台机器上验证过：
+
+- AppImage 直接启动，窗口和桌面菜单入口正常；
+- 应用内检查更新、从 Release 下载并替换 AppImage、重启后版本更新；
+- `npm test`（165 个测试文件 / 1831 项通过，1 项跳过）、`npm run typecheck`、`npm run package:linux`。
+
+Wayland 下 Chromium 会打印 Vulkan 和色彩管理相关的警告，不影响运行；如果界面卡顿，可在设置里关闭透明效果，或改用 X11 启动。
 
 ## 同步上游更新
 
