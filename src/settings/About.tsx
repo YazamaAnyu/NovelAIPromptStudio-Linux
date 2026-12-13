@@ -233,7 +233,9 @@ export function About({ onInstallUpdate }: { onInstallUpdate: () => Promise<unkn
     !!st && (st.hasUpdate || ['available', 'downloading', 'downloaded'].includes(st.phase));
   const failed = !found && !checking && !!(u.error || st?.error);
   const linux = st?.platform === 'linux';
-  const manual = st?.updateMode === 'manual';
+  // 开发模式由下方说明单独提示；这里只处理已打包且确实不能自动更新的平台，
+  // 否则更新横幅会在未打包的验收/开发环境里被“手动更新”文案顶掉分类计数。
+  const manual = !!st?.packaged && st.updateMode === 'manual';
   const manualHint =
     st?.platform === 'darwin'
       ? 'macOS 须前往下载页手动安装（安装包未签名）'
