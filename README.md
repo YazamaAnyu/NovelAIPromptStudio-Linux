@@ -111,16 +111,70 @@ npm run build
 
 > 本机测试环境：CachyOS（Arch 系）、KDE Plasma 6.8、Wayland、NVIDIA 3060 Laptop。Wayland 下会出现 Vulkan/色彩管理的 Chromium 警告，不影响运行；如果界面卡顿，可在设置里关闭透明效果或改用 X11 启动。
 
+## 同步上游更新
+
+本仓库有两个远端：
+
+```text
+origin    git@github.com:YazamaAnyu/NovelAIPromptStudio-Linux.git    # 你的 fork
+upstream  https://github.com/LBEILC/NovelAIPromptStudio.git          # 原作者仓库
+```
+
+上游发布新版本后，在 `main` 上合并：
+
+```bash
+git switch main
+git pull --ff-only origin main
+git fetch upstream main
+git log --oneline HEAD..upstream/main     # 确认上游有哪些新提交
+git merge upstream/main
+```
+
+`git fetch` **只取 upstream 的 main，不要加 `--tags`**。fork 和上游使用相同的 `vX.Y.Z` 标签名，但指向不同提交；把上游标签拉到本地会和本仓库已发布的标签冲突。也不要执行 `git push --tags`。
+
+合并时通常在这几个文件冲突，保留本分支的 Linux 改动：
+
+| 文件 | 要保留的内容 |
+| --- | --- |
+| `package.json` | `publish` 指向 `YazamaAnyu/NovelAIPromptStudio-Linux`；`linux`、`desktopName`、`package:linux` |
+| `electron/updates.js` | 本仓库的更新地址、`linuxAppImage` 更新能力、`fetchReleaseNotes` |
+| `electron/updateService.js` | Linux 强制 GitHub 源、直接从 Release 资产读更新说明 |
+| `electron/main.js` | `linuxAppImage` / `updateCapabilities()`、本仓库的 issue 和 release 地址 |
+| `src/settings/About.tsx`、`src/shared/types.ts` | Linux 隐藏 Mirror酱、手动更新提示、`linux-not-appimage` 原因 |
+| `.github/workflows/` | 保留 `release-linux.yml`；上游的 Windows/macOS 发布工作流不要带回来 |
+| `electron/network-native.test.js` | Linux 测试子进程的 `--no-sandbox` 参数 |
+| `README.md`、`doc/guide.md` | 保留 Linux 安装、更新和支持范围说明；上游新增的功能说明可以合并进来 |
+
+解决冲突后，按下一节重新发版。发版前至少跑一遍：
+
+```bash
+npm ci
+npm test
+npm run typecheck
+npm run package:linux
+```
+
+并确认：
+
+```bash
+grep '^version:' release/latest-linux.yml
+cat release/linux-unpacked/resources/app-update.yml
+```
+
+`latest-linux.yml` 的版本应与 `package.json` 一致，`app-update.yml` 的 `owner`/`repo` 应指向本仓库。
+
 ## 发布新版本
 
 1. 同步上游并修改版本号（`package.json`、`package-lock.json` 顶层和 `packages[""]`），在 `release-notes/<版本>.json` 写好更新说明。
 2. 提交后打标签并推送：
 
    ```bash
-   git tag v2.2.2
+   git tag -a v2.2.2 -m "NovelAI Prompt Studio Linux v2.2.2"
    git push origin main
    git push origin v2.2.2
    ```
+
+   如果本地已经存在同名的上游标签，先 `git tag -d v2.2.2` 再在 `main` 的提交上重新创建；fork 的标签必须指向本仓库的发布提交。标签名要和 `package.json` 的版本完全一致，否则工作流会在 `verify-release-tag` 步骤失败。
 
 3. GitHub Actions 的 [`release-linux.yml`](./.github/workflows/release-linux.yml) 会运行测试、构建 AppImage，并上传：
    - `NovelAI-Prompt-Studio-<版本>-x86_64.AppImage`
