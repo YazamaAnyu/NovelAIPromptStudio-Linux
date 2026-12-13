@@ -2,7 +2,7 @@
 
 > **本仓库是 Linux 个人构建**：实际发布流程见 [README 的「发布新版本」](../README.md#发布新版本) 和 [`.github/workflows/release-linux.yml`](../.github/workflows/release-linux.yml)。本分支只构建 Linux x64 AppImage，不发布 Windows/macOS 安装包。下面保留的是上游发版说明，供同步上游时参考。
 
-本文说明 NovelAI Prompt Studio 当前的正式发版流程。仓库通过 [GitHub Actions](../.github/workflows/release.yml) 在 Windows 和 macOS runner 上构建安装包，并在版本标签推送后创建 GitHub Release。
+本文说明 NovelAI Prompt Studio 当前的正式发版流程。仓库通过 [GitHub Actions](https://github.com/LBEILC/NovelAIPromptStudio/blob/main/.github/workflows/release.yml) 在 Windows 和 macOS runner 上构建安装包，并在版本标签推送后创建 GitHub Release。
 
 ## 发布流程
 
@@ -172,7 +172,7 @@ git push origin main refs/tags/v0.3.0
 
 ## 6. Action 会做什么
 
-推送 `v*` 标签后，[`Package and release`](../.github/workflows/release.yml) 会：
+推送 `v*` 标签后，[`Package and release`](https://github.com/LBEILC/NovelAIPromptStudio/blob/main/.github/workflows/release.yml) 会：
 
 1. 三个 `package` 作业直接并行启动，分别构建 Windows x64、macOS Intel、macOS Apple Silicon。各自安装依赖、校验标签与版本一致，恢复字体缓存；未命中时下载并校验，再构建打包。
 2. 每个打包作业保留原生模块检查、启动真实打包程序的轻量验收、包内字体检查和更新元数据检查，不重复执行类型和单元测试。
